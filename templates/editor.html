@@ -1,0 +1,995 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-3 fade-in-up">
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
+                <div class="mb-3 mb-md-0">
+                    <h2 class="mb-2">
+                        <i class="fas fa-brain text-primary"></i> 
+                        Intelligent Code Editor
+                    </h2>
+                    <p class="text-muted mb-0">
+                        Write code with AI-powered analysis, smart suggestions, and personalized learning guidance
+                    </p>
+                </div>
+                <div class="d-flex align-items-center flex-wrap">
+                    <div id="languageDetection" class="language-detection me-3 mb-2" style="display: none;">
+                        <i class="fas fa-magic"></i> <span id="detectedLanguage"></span>
+                    </div>
+                    {% if session.user_role == 'student' %}
+                        <span class="badge bg-primary mb-2">
+                            <i class="fas fa-user-graduate"></i> Student Mode
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <!-- Code Editor -->
+        <div class="col-lg-8 col-12">
+            <div class="card h-100">
+                <div class="card-header">
+                    <div class="row align-items-center g-3">
+                        <div class="col-md-6 col-12">
+                            <div class="d-flex align-items-center flex-wrap">
+                                <label for="languageSelect" class="form-label me-2 mb-0 text-nowrap">
+                                    <i class="fas fa-code"></i> Language:
+                                </label>
+                                <select id="languageSelect" class="form-select form-select-sm flex-grow-1" style="min-width: 150px;">
+                                    <option value="python">🐍 Python</option>
+                                    <option value="javascript">🟨 JavaScript</option>
+                                    <option value="java">☕ Java</option>
+                                    <option value="cpp">⚡ C++</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-12">
+                            <div class="btn-group w-100 d-flex" role="group">
+                                <button id="analyzeBtn" class="btn btn-primary flex-fill">
+                                    <i class="fas fa-brain"></i> <span class="d-none d-sm-inline">Smart </span>Analysis
+                                </button>
+                                <button id="hintBtn" class="btn btn-outline-warning flex-fill" disabled>
+                                    <i class="fas fa-lightbulb"></i> <span class="d-none d-sm-inline">Get </span>Hint
+                                </button>
+                                <button id="clearBtn" class="btn btn-outline-secondary flex-fill">
+                                    <i class="fas fa-eraser"></i> <span class="d-none d-sm-inline">Clear</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0 position-relative">
+                    <div id="editorToolbar" class="d-flex flex-wrap justify-content-between align-items-center p-3 bg-light border-bottom">
+                        <div class="d-flex align-items-center flex-wrap mb-2 mb-md-0">
+                            <span class="badge bg-secondary me-2 mb-1">
+                                <i class="fas fa-file-code"></i> Lines: <span id="lineCount">0</span>
+                            </span>
+                            <span class="badge bg-info me-2 mb-1">
+                                <i class="fas fa-clock"></i> <span id="typingTimer">Ready</span>
+                            </span>
+                        </div>
+                        <div id="smartSuggestions" class="text-muted small text-center text-md-end">
+                            💡 Start typing to see intelligent suggestions
+                        </div>
+                    </div>
+                    <div class="editor-wrapper">
+                        <pre id="lineNumbers" class="line-numbers">1</pre>
+                        <textarea id="codeEditor" class="form-control code-editor editor-textarea" rows="22" 
+                              placeholder="# 🚀 Welcome to CodeMentor AI - Your Intelligent Programming Tutor!
+# 
+# ✨ Features:
+# • Real-time syntax analysis
+# • Smart language detection  
+# • Educational hints and tips
+# • Personalized learning guidance
+#
+# 🎯 Try this example with intentional errors:
+
+def calculate_area(radius)  # Missing colon
+    pi = 3.14159
+    area = pi * radius * radius
+    return area
+
+print('Area:', calculate_area(5)  # Missing closing parenthesis
+
+# 💡 Click 'Smart Analysis' to see AI feedback!"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- AI Analysis Panel -->
+        <div class="col-lg-4">
+            <div class="card analysis-panel">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-robot text-primary"></i> AI Analysis
+                        </h5>
+                        <div id="analysisStatus" class="badge bg-secondary">
+                            <i class="fas fa-circle"></i> Ready
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body" id="analysisResults">
+                    <div class="text-center text-muted py-4">
+                        <div class="mb-3">
+                            <i class="fas fa-brain fa-3x text-primary opacity-50"></i>
+                        </div>
+                        <h6>Intelligent Code Analysis</h6>
+                        <p class="small mb-3">Get AI-powered feedback with:</p>
+                        <div class="row text-start">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <small>Smart error detection</small>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-lightbulb text-warning me-2"></i>
+                                    <small>Educational hints</small>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-magic text-info me-2"></i>
+                                    <small>Language detection</small>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-graduation-cap text-primary me-2"></i>
+                                    <small>Learning suggestions</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Smart Examples -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6><i class="fas fa-code text-success"></i> Smart Examples</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary btn-sm" onclick="loadExample('hello')">
+                            <i class="fas fa-play-circle"></i> Hello World
+                        </button>
+                        <button class="btn btn-outline-warning btn-sm" onclick="loadExample('function')">
+                            <i class="fas fa-bug"></i> Function with Errors
+                        </button>
+                        <button class="btn btn-outline-info btn-sm" onclick="loadExample('loop')">
+                            <i class="fas fa-sync"></i> Loop Example
+                        </button>
+                        <button class="btn btn-outline-success btn-sm" onclick="loadExample('advanced')">
+                            <i class="fas fa-rocket"></i> Advanced Challenge
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Learning Progress (Student Only) -->
+            {% if session.user_role == 'student' %}
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6><i class="fas fa-chart-line text-info"></i> Your Progress</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <small class="text-muted">Skill Level</small>
+                        <div class="progress">
+                            <div class="progress-bar" id="skillProgress" style="width: 30%"></div>
+                        </div>
+                        <small class="text-muted">Level <span id="currentLevel">3</span>/10</small>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted">Today's Practice</small>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" id="dailyProgress" style="width: 60%"></div>
+                        </div>
+                        <small class="text-muted"><span id="dailyCount">6</span>/10 exercises</small>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="/dashboard" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-chart-bar"></i> View Full Progress
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Collaboration Info -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6>
+                        {% if session.user_role == 'teacher' %}
+                            <i class="fas fa-chalkboard-teacher text-success"></i> Teacher Mode
+                        {% else %}
+                            <i class="fas fa-user-graduate text-primary"></i> Student Mode
+                        {% endif %}
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if session.user_role == 'teacher' %}
+                        <div class="alert alert-success border-0 p-2 mb-2">
+                            <small><strong>👩‍🏫 Teacher Features:</strong></small>
+                            <ul class="small mb-0 mt-1">
+                                <li>Monitor student progress</li>
+                                <li>View error patterns</li>
+                                <li>Generate class reports</li>
+                            </ul>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <a href="/dashboard" class="btn btn-success btn-sm">
+                                <i class="fas fa-chart-bar"></i> Class Analytics
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info border-0 p-2 mb-2">
+                            <small><strong>🎓 Learning Support:</strong></small>
+                            <ul class="small mb-0 mt-1">
+                                <li>AI-powered code analysis</li>
+                                <li>Gentle learning hints</li>
+                                <li>Progress tracking</li>
+                            </ul>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-info btn-sm" onclick="showCollaborationInfo()">
+                                <i class="fas fa-info-circle"></i> How It Works
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentAnalysis = null;
+let typingTimer = null;
+let lastAnalysisTime = 0;
+let sessionStartTime = Date.now();
+
+const examples = {
+    hello: `# 🌟 Simple Hello World Example
+print("Hello, World!")
+print("Welcome to CodeMentor AI!")
+
+# This is perfect Python syntax - no errors here!`,
+    
+    function: `# 🐛 Function with intentional errors (for learning)
+def calculate_area(radius)  # Missing colon here!
+    pi = 3.14159
+    area = pi * radius * radius
+    return area
+
+# Another error below - missing closing parenthesis
+print("Area:", calculate_area(5)  
+
+# 💡 Try to fix these errors and see the AI feedback!`,
+    
+    loop: `# 🔄 Loop example with syntax issues
+numbers = [1, 2, 3, 4, 5]
+for num in numbers  # Missing colon
+    if num % 2 == 0:
+        print(f"{num} is even")
+    else  # Missing colon here too
+        print(f"{num} is odd")`,
+
+    advanced: `# 🚀 Advanced Challenge - Multiple Concepts
+class Calculator:
+    def __init__(self)
+        self.history = []
+    
+    def add(self, a, b)
+        result = a + b
+        self.history.append(f"{a} + {b} = {result}")
+        return result
+    
+    def get_history(self):
+        return self.history
+
+# Test the calculator
+calc = Calculator()
+print(calc.add(5, 3)
+print(calc.get_history())`
+};
+
+function loadExample(type) {
+    const editor = document.getElementById('codeEditor');
+    editor.value = examples[type];
+    updateLineCount();
+    updateSmartSuggestions();
+    
+    // Auto-detect language and suggest if different
+    setTimeout(() => {
+        detectLanguageFromCode(editor.value);
+    }, 500);
+}
+
+function updateLineCount() {
+    const code = document.getElementById('codeEditor').value;
+    const lines = code.split('\n').length;
+    document.getElementById('lineCount').textContent = lines;
+    
+    // Update line numbers gutter with proper formatting
+    const lineNumbers = document.getElementById('lineNumbers');
+    const numbers = Array.from({ length: Math.max(lines, 1) }, (_, i) => {
+        const lineNum = i + 1;
+        return lineNum.toString().padStart(3, ' ');
+    }).join('\n');
+    lineNumbers.textContent = numbers;
+    
+    // Ensure line numbers scroll stays synced
+    const codeEditor = document.getElementById('codeEditor');
+    lineNumbers.scrollTop = codeEditor.scrollTop;
+}
+
+function updateSmartSuggestions() {
+    const code = document.getElementById('codeEditor').value;
+    const suggestions = document.getElementById('smartSuggestions');
+    
+    if (!code.trim()) {
+        suggestions.innerHTML = '💡 Start typing to see intelligent suggestions';
+        return;
+    }
+    
+    // Smart suggestions based on code content
+    if (code.includes('def ') && !code.includes(':')) {
+        suggestions.innerHTML = '🔍 Function definition detected - don\'t forget the colon!';
+    } else if (code.includes('print(') && code.includes('print ')) {
+        suggestions.innerHTML = '⚠️ Mixed print styles detected - use print() consistently';
+    } else if (code.includes('if ') && !code.includes(':')) {
+        suggestions.innerHTML = '🎯 If statement needs a colon at the end';
+    } else if (code.length > 100) {
+        suggestions.innerHTML = '✨ Looking good! Ready for AI analysis';
+    } else {
+        suggestions.innerHTML = '📝 Keep coding - AI will help when you\'re ready';
+    }
+}
+
+function detectLanguageFromCode(code) {
+    // Simple language detection
+    const detectionDiv = document.getElementById('languageDetection');
+    const detectedSpan = document.getElementById('detectedLanguage');
+    const currentLanguage = document.getElementById('languageSelect').value;
+    
+    let detectedLanguage = null;
+    
+    if (code.includes('System.out.print') || code.includes('public class')) {
+        detectedLanguage = 'java';
+    } else if (code.includes('console.log') || code.includes('function ') || code.includes('=>')) {
+        detectedLanguage = 'javascript';
+    } else if (code.includes('#include') || code.includes('cout <<')) {
+        detectedLanguage = 'cpp';
+    } else if (code.includes('def ') || code.includes('import ') || code.includes('print(')) {
+        detectedLanguage = 'python';
+    }
+    
+    if (detectedLanguage && detectedLanguage !== currentLanguage) {
+        detectedSpan.innerHTML = `Detected: ${detectedLanguage.toUpperCase()} (Currently: ${currentLanguage.toUpperCase()})`;
+        detectionDiv.style.display = 'block';
+        
+        // Auto-suggest language change
+        setTimeout(() => {
+            if (confirm(`This looks like ${detectedLanguage.toUpperCase()} code. Would you like to switch from ${currentLanguage.toUpperCase()}?`)) {
+                document.getElementById('languageSelect').value = detectedLanguage;
+                detectionDiv.style.display = 'none';
+            }
+        }, 1000);
+    } else {
+        detectionDiv.style.display = 'none';
+    }
+}
+
+function startTypingTimer() {
+    const timerSpan = document.getElementById('typingTimer');
+    timerSpan.textContent = 'Typing...';
+    timerSpan.className = 'pulse';
+    
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => {
+        timerSpan.textContent = 'Ready for analysis';
+        timerSpan.className = '';
+    }, 2000);
+}
+
+document.getElementById('analyzeBtn').addEventListener('click', async function() {
+    const code = document.getElementById('codeEditor').value;
+    const language = document.getElementById('languageSelect').value;
+    
+    if (!code.trim()) {
+        showMessage('Please write some code first! 📝', 'warning');
+        return;
+    }
+    
+    // Update UI for analysis
+    this.disabled = true;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+    
+    const statusBadge = document.getElementById('analysisStatus');
+    statusBadge.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing';
+    statusBadge.className = 'badge bg-warning';
+    
+    const startTime = Date.now();
+    
+    try {
+        const response = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ code, language })
+        });
+        
+        const analysis = await response.json();
+        currentAnalysis = analysis;
+        
+        // Simulate processing time for better UX
+        const processingTime = Date.now() - startTime;
+        const minTime = 800; // Minimum 800ms for professional feel
+        
+        setTimeout(() => {
+            displayAnalysis(analysis);
+            
+            // Update status with special handling for non-code/jargon
+            const isJargon = analysis.code_quality && analysis.code_quality.is_jargon;
+            if (isJargon) {
+                statusBadge.innerHTML = '<i class="fas fa-exclamation-circle"></i> Not Code';
+                statusBadge.className = 'badge bg-warning';
+            } else if (analysis.has_errors) {
+                statusBadge.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Issues Found';
+                statusBadge.className = 'badge bg-danger';
+            } else {
+                statusBadge.innerHTML = '<i class="fas fa-check-circle"></i> All Good';
+                statusBadge.className = 'badge bg-success';
+            }
+            
+            document.getElementById('hintBtn').disabled = !(analysis.has_errors && !isJargon);
+            lastAnalysisTime = Date.now();
+            
+        }, Math.max(0, minTime - processingTime));
+        
+    } catch (error) {
+        showMessage('Analysis failed. Please try again. 🔄', 'danger');
+        statusBadge.innerHTML = '<i class="fas fa-times-circle"></i> Error';
+        statusBadge.className = 'badge bg-danger';
+    } finally {
+        setTimeout(() => {
+            this.disabled = false;
+            this.innerHTML = '<i class="fas fa-brain"></i> Smart Analysis';
+        }, 800);
+    }
+});
+
+document.getElementById('hintBtn').addEventListener('click', async function() {
+    if (!currentAnalysis || !currentAnalysis.has_errors) return;
+    
+    const code = document.getElementById('codeEditor').value;
+    const language = document.getElementById('languageSelect').value;
+    const errorMessage = currentAnalysis.errors[0].message;
+    
+    this.disabled = true;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Getting Hint...';
+    
+    try {
+        const response = await fetch('/api/hint', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ code, error: errorMessage, language })
+        });
+        
+        const data = await response.json();
+        displayHint(data.hint);
+        
+    } catch (error) {
+        showMessage('Failed to get hint. Please try again.', 'danger');
+    } finally {
+        this.disabled = false;
+        this.innerHTML = '<i class="fas fa-lightbulb"></i> Get Hint';
+    }
+});
+
+function displayAnalysis(analysis) {
+    const resultsDiv = document.getElementById('analysisResults');
+    
+    let html = '<div class="analysis-results fade-in-up">';
+    const isJargon = analysis.code_quality && analysis.code_quality.is_jargon;
+
+    // If backend flagged content as jargon/non-code, show a prominent warning
+    if (analysis.code_quality && analysis.code_quality.is_jargon) {
+        html += `<div class="warning-item">
+            <div class="d-flex align-items-center mb-2">
+                <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                <strong>This doesn't look like valid ${analysis.language?.toUpperCase() || 'code'}.</strong>
+            </div>
+            <div class="text-muted small">
+                Tip: Start with a simple snippet (e.g., a function or print statement), then click Smart Analysis again.
+            </div>
+        </div>`;
+        const statusBadge = document.getElementById('analysisStatus');
+        statusBadge.innerHTML = '<i class="fas fa-exclamation-circle"></i> Not Code';
+        statusBadge.className = 'badge bg-warning';
+    }
+    
+    // Enhanced Language mismatch warning with better styling
+    if (analysis.warnings) {
+        analysis.warnings.forEach(warning => {
+            if (warning.type === 'language_mismatch') {
+                html += `<div class="alert alert-warning border-0 shadow-sm mb-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <strong><i class="fas fa-magic text-warning"></i> Smart Language Detection:</strong><br>
+                            <small>${warning.message}</small>
+                        </div>
+                        <button class="btn btn-warning btn-sm ms-3" onclick="switchLanguage('${warning.detected_language}')">
+                            <i class="fas fa-sync-alt"></i> Switch to ${warning.detected_language.toUpperCase()}
+                        </button>
+                    </div>
+                </div>`;
+            }
+        });
+    }
+    
+    // Main analysis results
+    if (analysis.has_errors && !(analysis.code_quality && analysis.code_quality.is_jargon)) {
+        const errorCount = analysis.errors.length;
+        const warningCount = (analysis.warnings || []).length;
+        
+        html += `<div class="alert alert-danger border-0 shadow-sm">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-exclamation-triangle fa-lg me-2"></i>
+                <div>
+                    <strong>Issues Detected</strong><br>
+                    <small>${errorCount} error${errorCount !== 1 ? 's' : ''}, ${warningCount} warning${warningCount !== 1 ? 's' : ''}</small>
+                </div>
+            </div>
+        </div>`;
+        
+        // Display errors with enhanced formatting
+        analysis.errors.forEach((error, index) => {
+            html += `<div class="error-item">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-danger">Line ${error.line}</span>
+                    <small class="text-muted">${error.type || 'syntax'}</small>
+                </div>
+                <div class="fw-bold text-danger mb-2">${error.message}</div>`;
+            
+            if (error.fix_suggestion) {
+                html += `<div class="text-muted small">
+                    <i class="fas fa-tools"></i> <strong>Fix:</strong> ${error.fix_suggestion}
+                </div>`;
+            }
+            
+            if (error.educational_tip) {
+                html += `<div class="mt-2 p-2 bg-light rounded">
+                    <i class="fas fa-graduation-cap text-primary"></i> 
+                    <small><strong>Learn:</strong> ${error.educational_tip}</small>
+                </div>`;
+            }
+            
+            html += '</div>';
+        });
+        
+        // Display warnings
+        if (analysis.warnings) {
+            analysis.warnings.forEach(warning => {
+                if (warning.type !== 'language_mismatch') {
+                    html += `<div class="warning-item">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-warning">Line ${warning.line}</span>
+                            <small class="text-muted">${warning.type}</small>
+                        </div>
+                        <div class="fw-bold text-warning mb-1">${warning.message}</div>`;
+                    
+                    if (warning.fix_suggestion) {
+                        html += `<div class="text-muted small">
+                            <i class="fas fa-lightbulb"></i> <strong>Suggestion:</strong> ${warning.fix_suggestion}
+                        </div>`;
+                    }
+                    
+                    html += '</div>';
+                }
+            });
+        }
+        
+    } else if (!(analysis.code_quality && analysis.code_quality.is_jargon)) {
+        html += `<div class="success-item text-center">
+            <i class="fas fa-check-circle fa-2x text-success mb-3"></i>
+            <h6 class="text-success">Excellent Work! 🎉</h6>
+            <p class="mb-3">Your code has no syntax errors detected.</p>
+            <div class="row text-start">
+                <div class="col-6">
+                    <small class="text-muted">
+                        <i class="fas fa-code"></i> Lines: ${analysis.line_count || 0}
+                    </small>
+                </div>
+                <div class="col-6">
+                    <small class="text-muted">
+                        <i class="fas fa-layer-group"></i> Level: ${analysis.complexity || 'beginner'}
+                    </small>
+                </div>
+            </div>
+        </div>`;
+    }
+    
+    // Smart insights and suggestions
+    if (analysis.suggestions && analysis.suggestions.length > 0) {
+        html += '<div class="mt-3"><h6><i class="fas fa-brain text-primary"></i> Smart Insights:</h6>';
+        analysis.suggestions.forEach(suggestion => {
+            html += `<div class="hint-item">
+                <i class="fas fa-lightbulb text-warning me-2"></i>${suggestion}
+            </div>`;
+        });
+        html += '</div>';
+    }
+    
+    // Educational feedback
+    if (!isJargon && analysis.feedback && analysis.feedback.length > 0) {
+        html += '<div class="mt-3"><h6><i class="fas fa-graduation-cap text-success"></i> Learning Feedback:</h6>';
+        analysis.feedback.forEach(feedback => {
+            html += `<div class="hint-item bg-success bg-opacity-10 border-success">
+                <i class="fas fa-star text-success me-2"></i>${feedback}
+            </div>`;
+        });
+        html += '</div>';
+    }
+    
+    // Next steps
+    if (analysis.next_steps && analysis.next_steps.length > 0) {
+        html += '<div class="mt-3"><h6><i class="fas fa-route text-info"></i> Next Steps:</h6>';
+        analysis.next_steps.forEach((step, index) => {
+            html += `<div class="d-flex align-items-start mb-2">
+                <span class="badge bg-info me-2">${index + 1}</span>
+                <small>${step}</small>
+            </div>`;
+        });
+        html += '</div>';
+    }
+    
+    html += '</div>';
+    resultsDiv.innerHTML = html;
+}
+
+function switchLanguage(newLanguage) {
+    document.getElementById('languageSelect').value = newLanguage;
+    document.getElementById('languageDetection').style.display = 'none';
+    
+    // Update placeholder based on new language
+    const editor = document.getElementById('codeEditor');
+    const placeholders = {
+        python: `# 🐍 Python - Welcome to CodeMentor AI!
+print("Hello, Python World!")
+
+# Try this example with errors:
+def greet(name)  # Missing colon
+    return f"Hello, {name}!"
+
+print(greet("Student")  # Missing closing parenthesis`,
+        
+        javascript: `// 🟨 JavaScript - Welcome to CodeMentor AI!
+console.log("Hello, JavaScript World!");
+
+// Try this example with errors:
+function greet(name) {
+    return "Hello, " + name + "!"
+}
+
+console.log(greet("Student")  // Missing closing parenthesis`,
+        
+        java: `// ☕ Java - Welcome to CodeMentor AI!
+public class HelloWorld {
+    public static void main(String[] args) {
+        System.out.println("Hello, Java World!");
+        
+        // Try fixing the errors below:
+        String name = "Student"  // Missing semicolon
+        System.out.println("Hello, " + name)  // Missing semicolon
+    }
+}`,
+        
+        cpp: `// ⚡ C++ - Welcome to CodeMentor AI!
+#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Hello, C++ World!" << endl;
+    
+    // Try fixing the errors below:
+    string name = "Student"  // Missing semicolon
+    cout << "Hello, " << name << endl  // Missing semicolon
+    return 0;
+}`
+    };
+    
+    if (placeholders[newLanguage] && !editor.value.trim()) {
+        editor.placeholder = placeholders[newLanguage];
+    }
+    
+    // Show enhanced confirmation with animation
+    const resultsDiv = document.getElementById('analysisResults');
+    resultsDiv.innerHTML = `
+        <div class="alert alert-success border-0 shadow-sm fade-in-up">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-check-circle fa-lg me-2"></i>
+                <div>
+                    <strong>Language Switched!</strong><br>
+                    <small>Now analyzing code as ${newLanguage.toUpperCase()}. Try the Smart Analysis again!</small>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function showCollaborationInfo() {
+    const resultsDiv = document.getElementById('analysisResults');
+    resultsDiv.innerHTML = `
+        <div class="analysis-results fade-in-up">
+            <div class="alert alert-info border-0 shadow-sm">
+                <h6><i class="fas fa-graduation-cap"></i> How CodeMentor AI Helps You Learn</h6>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="d-flex align-items-start mb-2">
+                            <i class="fas fa-brain text-primary me-2 mt-1"></i>
+                            <div>
+                                <strong>Smart Analysis:</strong><br>
+                                <small>AI analyzes your code and provides gentle, educational feedback</small>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-start mb-2">
+                            <i class="fas fa-lightbulb text-warning me-2 mt-1"></i>
+                            <div>
+                                <strong>Learning Hints:</strong><br>
+                                <small>Get guidance that helps you discover solutions yourself</small>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-start mb-2">
+                            <i class="fas fa-chart-line text-success me-2 mt-1"></i>
+                            <div>
+                                <strong>Progress Tracking:</strong><br>
+                                <small>Your teacher can see your improvement and provide targeted help</small>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-users text-info me-2 mt-1"></i>
+                            <div>
+                                <strong>Collaborative Learning:</strong><br>
+                                <small>Teachers use AI insights to help the entire class succeed</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <button class="btn btn-primary btn-sm" onclick="loadExample('hello')">
+                        <i class="fas fa-play"></i> Try an Example
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function displayHint(hint) {
+    const resultsDiv = document.getElementById('analysisResults');
+    const hintHtml = '<div class="hint-item mt-3"><strong><i class="fas fa-robot"></i> AI Hint:</strong><br>' + hint + '</div>';
+    resultsDiv.innerHTML += hintHtml;
+}
+
+function showMessage(message, type) {
+    const resultsDiv = document.getElementById('analysisResults');
+    resultsDiv.innerHTML = '<div class="alert alert-' + type + '">' + message + '</div>';
+}
+
+// Enhanced event listeners
+document.getElementById('codeEditor').addEventListener('input', function() {
+    updateLineCount();
+    updateSmartSuggestions();
+    startTypingTimer();
+    
+    // Auto-detect language after typing
+    clearTimeout(window.languageDetectionTimer);
+    window.languageDetectionTimer = setTimeout(() => {
+        detectLanguageFromCode(this.value);
+    }, 2000);
+});
+
+// Enhanced scroll sync between gutter and editor
+const codeEl = document.getElementById('codeEditor');
+const numsEl = document.getElementById('lineNumbers');
+
+// Sync line numbers scroll with editor
+codeEl.addEventListener('scroll', () => {
+    numsEl.scrollTop = codeEl.scrollTop;
+});
+
+// Prevent line numbers from being selectable
+numsEl.addEventListener('selectstart', (e) => {
+    e.preventDefault();
+});
+
+// Click on line number to go to that line
+numsEl.addEventListener('click', (e) => {
+    const rect = numsEl.getBoundingClientRect();
+    const clickY = e.clientY - rect.top;
+    const lineHeight = parseFloat(getComputedStyle(numsEl).lineHeight);
+    const lineNumber = Math.floor(clickY / lineHeight) + 1;
+    
+    // Focus editor and move cursor to clicked line
+    const lines = codeEl.value.split('\n');
+    if (lineNumber <= lines.length) {
+        let position = 0;
+        for (let i = 0; i < lineNumber - 1; i++) {
+            position += lines[i].length + 1; // +1 for newline
+        }
+        codeEl.focus();
+        codeEl.setSelectionRange(position, position);
+    }
+});
+
+// Clear button functionality
+document.getElementById('clearBtn').addEventListener('click', function() {
+    if (confirm('Are you sure you want to clear all code? 🗑️')) {
+        document.getElementById('codeEditor').value = '';
+        document.getElementById('analysisResults').innerHTML = `
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-eraser fa-2x mb-3"></i>
+                <p>Code cleared. Ready for new input!</p>
+            </div>
+        `;
+        updateLineCount();
+        updateSmartSuggestions();
+        
+        const statusBadge = document.getElementById('analysisStatus');
+        statusBadge.innerHTML = '<i class="fas fa-circle"></i> Ready';
+        statusBadge.className = 'badge bg-secondary';
+    }
+});
+
+// Language change handler
+document.getElementById('languageSelect').addEventListener('change', function() {
+    const language = this.value;
+    const editor = document.getElementById('codeEditor');
+    
+    // Update placeholder based on language
+    const placeholders = {
+        python: `# 🐍 Python - Welcome to CodeMentor AI!
+print("Hello, Python World!")
+
+# Try this example with errors:
+def greet(name)  # Missing colon
+    return f"Hello, {name}!"
+
+print(greet("Student")  # Missing closing parenthesis`,
+        
+        javascript: `// 🟨 JavaScript - Welcome to CodeMentor AI!
+console.log("Hello, JavaScript World!");
+
+// Try this example with errors:
+function greet(name) {
+    return "Hello, " + name + "!"
+}
+
+console.log(greet("Student")  // Missing closing parenthesis`,
+        
+        java: `// ☕ Java - Welcome to CodeMentor AI!
+public class HelloWorld {
+    public static void main(String[] args) {
+        System.out.println("Hello, Java World!");
+        
+        // Try fixing the errors below:
+        String name = "Student"
+        System.out.println("Hello, " + name)  // Missing semicolon
+    }
+}`,
+        
+        cpp: `// ⚡ C++ - Welcome to CodeMentor AI!
+#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Hello, C++ World!" << endl;
+    
+    // Try fixing the errors below:
+    string name = "Student"  // Missing semicolon
+    cout << "Hello, " << name << endl
+    return 0;
+}`
+    };
+    
+    if (!editor.value.trim() || editor.value === editor.getAttribute('placeholder')) {
+        editor.value = placeholders[language] || placeholders.python;
+        updateLineCount();
+        updateSmartSuggestions();
+    }
+    
+    showMessage(`Switched to ${language.toUpperCase()} mode! 🔄`, 'info');
+});
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updateLineCount();
+    updateSmartSuggestions();
+    
+    // Load user progress if student
+    {% if session.user_role == 'student' %}
+    loadStudentProgress();
+    {% endif %}
+});
+
+{% if session.user_role == 'student' %}
+async function loadStudentProgress() {
+    try {
+        const response = await fetch('/api/progress');
+        const data = await response.json();
+        
+        // Update progress bars
+        const skillProgress = (data.skill_level / 10) * 100;
+        document.getElementById('skillProgress').style.width = skillProgress + '%';
+        document.getElementById('currentLevel').textContent = data.skill_level;
+        
+        // Update daily progress (mock calculation)
+        const dailyProgress = Math.min(100, (data.recent_activity.length / 10) * 100);
+        document.getElementById('dailyProgress').style.width = dailyProgress + '%';
+        document.getElementById('dailyCount').textContent = data.recent_activity.length;
+        
+    } catch (error) {
+        console.log('Could not load progress data');
+    }
+}
+{% endif %}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+    // Ctrl/Cmd + Enter to analyze
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('analyzeBtn').click();
+    }
+    
+    // Ctrl/Cmd + Shift + C to clear
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'C') {
+        e.preventDefault();
+        document.getElementById('clearBtn').click();
+    }
+});
+
+// Enhanced message display
+function showMessage(message, type, duration = 3000) {
+    // Create toast notification
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type} position-fixed`;
+    toast.style.cssText = `
+        top: 20px; 
+        right: 20px; 
+        z-index: 9999; 
+        min-width: 300px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        border: none;
+        border-radius: 8px;
+    `;
+    toast.innerHTML = `
+        <div class="d-flex align-items-center">
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : type === 'danger' ? 'times-circle' : 'info-circle'} me-2"></i>
+            ${message}
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Animate in
+    setTimeout(() => toast.style.opacity = '1', 10);
+    
+    // Remove after duration
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => document.body.removeChild(toast), 300);
+    }, duration);
+}
+</script>
+{% endblock %}

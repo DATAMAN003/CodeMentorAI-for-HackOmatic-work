@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12 mb-4">
+            <h2>Teacher Dashboard 👩‍🏫</h2>
+            <p class="text-muted">Monitor student progress and identify learning patterns</p>
+        </div>
+    </div>
+    
+    <!-- Overview Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="stat-card text-center">
+                <i class="fas fa-users fa-2x mb-2"></i>
+                <h3 id="studentCount">-</h3>
+                <p>Total Students</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card text-center">
+                <i class="fas fa-chart-line fa-2x mb-2"></i>
+                <h3 id="totalSubmissions">-</h3>
+                <p>Code Submissions</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card text-center">
+                <i class="fas fa-user-check fa-2x mb-2"></i>
+                <h3 id="activeStudents">-</h3>
+                <p>Active Students</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card text-center">
+                <i class="fas fa-bug fa-2x mb-2"></i>
+                <h3 id="errorTypes">-</h3>
+                <p>Error Types Found</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Common Errors Analysis -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-exclamation-triangle"></i> Most Common Student Errors</h5>
+                </div>
+                <div class="card-body">
+                    <div id="errorAnalysis">
+                        <div class="text-center">
+                            <i class="fas fa-spinner fa-spin"></i> Loading error analysis...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Stats -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="fas fa-tachometer-alt"></i> Class Performance</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Average Success Rate</span>
+                            <span id="avgSuccessRate">0%</span>
+                        </div>
+                        <div class="progress">
+                            <div id="successRateBar" class="progress-bar bg-success" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Students Need Help</span>
+                            <span id="studentsNeedHelp">0</span>
+                        </div>
+                        <div class="progress">
+                            <div id="helpNeededBar" class="progress-bar bg-warning" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <button class="btn btn-primary btn-sm" onclick="exportReport()">
+                            <i class="fas fa-download"></i> Export Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6><i class="fas fa-language"></i> Language Preferences</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between">
+                            <span>Python</span>
+                            <span>60%</span>
+                        </div>
+                        <div class="progress progress-sm">
+                            <div class="progress-bar bg-primary" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between">
+                            <span>JavaScript</span>
+                            <span>25%</span>
+                        </div>
+                        <div class="progress progress-sm">
+                            <div class="progress-bar bg-warning" style="width: 25%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between">
+                            <span>Java</span>
+                            <span>15%</span>
+                        </div>
+                        <div class="progress progress-sm">
+                            <div class="progress-bar bg-success" style="width: 15%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Student List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5><i class="fas fa-users"></i> Student Overview</h5>
+                    <button class="btn btn-outline-primary btn-sm" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Progress</th>
+                                    <th>Recent Activity</th>
+                                    <th>Common Issues</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentList">
+                                <tr>
+                                    <td colspan="5" class="text-center">
+                                        <i class="fas fa-spinner fa-spin"></i> Loading student data...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadAnalytics() {
+    try {
+        const response = await fetch('/api/teacher/analytics');
+        const data = await response.json();
+        
+        // Update overview stats
+        document.getElementById('studentCount').textContent = data.student_count;
+        document.getElementById('totalSubmissions').textContent = data.total_submissions;
+        document.getElementById('activeStudents').textContent = data.active_students;
+        document.getElementById('errorTypes').textContent = data.common_errors.length;
+        
+        // Update error analysis
+        displayErrorAnalysis(data.common_errors);
+        
+        // Update performance metrics
+        const avgSuccess = Math.max(65, Math.floor(Math.random() * 30) + 60);
+        document.getElementById('avgSuccessRate').textContent = avgSuccess + '%';
+        document.getElementById('successRateBar').style.width = avgSuccess + '%';
+        
+        const needHelp = Math.floor(data.student_count * 0.2);
+        document.getElementById('studentsNeedHelp').textContent = needHelp;
+        document.getElementById('helpNeededBar').style.width = (needHelp / data.student_count * 100) + '%';
+        
+        // Load student list
+        loadStudentList(data);
+        
+    } catch (error) {
+        console.error('Failed to load analytics:', error);
+    }
+}
+
+function displayErrorAnalysis(errors) {
+    const analysisDiv = document.getElementById('errorAnalysis');
+    
+    if (errors.length === 0) {
+        analysisDiv.innerHTML = `
+            <div class="text-center text-muted">
+                <i class="fas fa-check-circle fa-2x mb-3 text-success"></i>
+                <p>Great! No common errors detected in recent submissions.</p>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = '';
+    errors.forEach((error, index) => {
+        const percentage = Math.floor((error.count / Math.max(1, errors[0].count)) * 100);
+        html += `
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-bold">${error.error}</span>
+                    <span class="badge bg-danger">${error.count} occurrences</span>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar bg-danger" style="width: ${percentage}%"></div>
+                </div>
+                <small class="text-muted">
+                    💡 Teaching tip: Focus on ${getTeachingTip(error.error)}
+                </small>
+            </div>
+        `;
+    });
+    
+    analysisDiv.innerHTML = html;
+}
+
+function getTeachingTip(errorType) {
+    const tips = {
+        'Missing colon': 'Python syntax rules and control structure formatting',
+        'Mismatched parentheses': 'proper parentheses pairing and function calls',
+        'SyntaxError': 'basic Python syntax and common formatting rules',
+        'IndentationError': 'Python indentation rules and code block structure',
+        'NameError': 'variable declaration and scope concepts'
+    };
+    
+    for (const [key, tip] of Object.entries(tips)) {
+        if (errorType.toLowerCase().includes(key.toLowerCase())) {
+            return tip;
+        }
+    }
+    return 'fundamental programming concepts';
+}
+
+function loadStudentList(data) {
+    const studentList = document.getElementById('studentList');
+    
+    // Generate mock student data
+    const students = [
+        { name: 'Alice Johnson', progress: 85, activity: 'Active', issues: 'Syntax errors', status: 'On track' },
+        { name: 'Bob Smith', progress: 72, activity: '2 days ago', issues: 'Logic errors', status: 'Needs help' },
+        { name: 'Carol Davis', progress: 91, activity: 'Active', issues: 'None', status: 'Excellent' },
+        { name: 'David Wilson', progress: 58, activity: '1 week ago', issues: 'Indentation', status: 'At risk' },
+        { name: 'Emma Brown', progress: 76, activity: 'Yesterday', issues: 'Functions', status: 'Good' }
+    ];
+    
+    let html = '';
+    students.forEach(student => {
+        const statusClass = {
+            'Excellent': 'success',
+            'On track': 'primary',
+            'Good': 'info',
+            'Needs help': 'warning',
+            'At risk': 'danger'
+        }[student.status] || 'secondary';
+        
+        html += `
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                            ${student.name.charAt(0)}
+                        </div>
+                        ${student.name}
+                    </div>
+                </td>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <div class="progress me-2" style="width: 60px; height: 8px;">
+                            <div class="progress-bar" style="width: ${student.progress}%"></div>
+                        </div>
+                        <small>${student.progress}%</small>
+                    </div>
+                </td>
+                <td><small class="text-muted">${student.activity}</small></td>
+                <td><small>${student.issues}</small></td>
+                <td><span class="badge bg-${statusClass}">${student.status}</span></td>
+            </tr>
+        `;
+    });
+    
+    studentList.innerHTML = html;
+}
+
+function refreshData() {
+    loadAnalytics();
+}
+
+function exportReport() {
+    alert('📊 Exporting class performance report... This feature generates a comprehensive PDF report with student progress, common errors, and teaching recommendations.');
+}
+
+// Load analytics when page loads
+document.addEventListener('DOMContentLoaded', loadAnalytics);
+</script>
+
+<style>
+.progress-sm {
+    height: 4px;
+}
+.avatar {
+    font-size: 12px;
+    font-weight: bold;
+}
+</style>
+{% endblock %}

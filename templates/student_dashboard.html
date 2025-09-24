@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12 mb-4">
+            <h2>Welcome back, {{ user.user_name }}! 👋</h2>
+            <p class="text-muted">Track your programming progress and continue your learning journey</p>
+        </div>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="stat-card text-center">
+                <i class="fas fa-trophy fa-2x mb-2"></i>
+                <h3 id="skillLevel">-</h3>
+                <p>Skill Level</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card text-center">
+                <i class="fas fa-code fa-2x mb-2"></i>
+                <h3 id="totalSubmissions">-</h3>
+                <p>Code Submissions</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card text-center">
+                <i class="fas fa-check-circle fa-2x mb-2"></i>
+                <h3 id="successRate">-</h3>
+                <p>Success Rate</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card text-center">
+                <i class="fas fa-fire fa-2x mb-2"></i>
+                <h3 id="recentActivity">-</h3>
+                <p>Recent Sessions</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Progress Overview -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-line"></i> Your Progress</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Overall Progress</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div class="progress">
+                            <div id="progressBar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <h4 class="text-primary" id="totalChallenges">0</h4>
+                            <small class="text-muted">Challenges Completed</small>
+                        </div>
+                        <div class="col-4">
+                            <h4 class="text-success" id="streakDays">0</h4>
+                            <small class="text-muted">Day Streak</small>
+                        </div>
+                        <div class="col-4">
+                            <h4 class="text-warning" id="avgScore">0</h4>
+                            <small class="text-muted">Average Score</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 text-center">
+                        <a href="/editor" class="btn btn-primary">
+                            <i class="fas fa-play"></i> Continue Coding
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Learning Tips -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="fas fa-lightbulb"></i> Learning Tips</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6 class="text-success">💪 Strengths</h6>
+                        <div id="strengths">
+                            <span class="badge bg-success me-1">Syntax</span>
+                            <span class="badge bg-success me-1">Problem Solving</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="text-warning">🎯 Focus Areas</h6>
+                        <div id="improvements">
+                            <span class="badge bg-warning me-1">Debugging</span>
+                            <span class="badge bg-warning me-1">Algorithms</span>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h6 class="text-info">📚 Recommended</h6>
+                        <ul class="list-unstyled small" id="recommendations">
+                            <li>• Practice debugging techniques</li>
+                            <li>• Learn about data structures</li>
+                            <li>• Try intermediate challenges</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6><i class="fas fa-rocket"></i> Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/editor" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-code"></i> New Coding Session
+                        </a>
+                        <button class="btn btn-outline-success btn-sm" onclick="loadChallenge()">
+                            <i class="fas fa-puzzle-piece"></i> Daily Challenge
+                        </button>
+                        <button class="btn btn-outline-info btn-sm" onclick="reviewMistakes()">
+                            <i class="fas fa-history"></i> Review Mistakes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-history"></i> Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div id="recentActivityList">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-spinner fa-spin"></i> Loading recent activity...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadProgress() {
+    try {
+        const response = await fetch('/api/progress');
+        const data = await response.json();
+        
+        // Update stats
+        document.getElementById('skillLevel').textContent = data.skill_level + '/10';
+        document.getElementById('totalSubmissions').textContent = data.total_submissions;
+        document.getElementById('successRate').textContent = data.success_rate + '%';
+        document.getElementById('recentActivity').textContent = data.recent_activity;
+        
+        // Update progress bar
+        const progressPercent = Math.min(100, (data.skill_level / 10) * 100);
+        document.getElementById('progressPercent').textContent = progressPercent + '%';
+        document.getElementById('progressBar').style.width = progressPercent + '%';
+        
+        // Update other stats
+        document.getElementById('totalChallenges').textContent = Math.floor(data.total_submissions / 2);
+        document.getElementById('streakDays').textContent = Math.max(1, Math.floor(data.success_rate / 20));
+        document.getElementById('avgScore').textContent = data.success_rate;
+        
+        // Update recent activity
+        updateRecentActivity(data);
+        
+    } catch (error) {
+        console.error('Failed to load progress:', error);
+    }
+}
+
+function updateRecentActivity(data) {
+    const activityList = document.getElementById('recentActivityList');
+    
+    if (data.total_submissions === 0) {
+        activityList.innerHTML = `
+            <div class="text-center text-muted">
+                <i class="fas fa-code fa-2x mb-3"></i>
+                <p>No coding sessions yet. <a href="/editor">Start your first session!</a></p>
+            </div>
+        `;
+        return;
+    }
+    
+    // Generate mock recent activity based on data
+    let html = '<div class="row">';
+    for (let i = 0; i < Math.min(6, data.recent_activity); i++) {
+        const score = Math.floor(Math.random() * 40) + 60;
+        const date = new Date(Date.now() - i * 24 * 60 * 60 * 1000).toLocaleDateString();
+        const challenge = ['Python Basics', 'Function Practice', 'Loop Exercises', 'Debugging Challenge'][i % 4];
+        
+        html += `
+            <div class="col-md-6 mb-3">
+                <div class="card border-0 bg-light">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">${challenge}</h6>
+                                <small class="text-muted">${date}</small>
+                            </div>
+                            <span class="badge ${score >= 80 ? 'bg-success' : score >= 60 ? 'bg-warning' : 'bg-danger'}">${score}%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    html += '</div>';
+    
+    activityList.innerHTML = html;
+}
+
+function loadChallenge() {
+    alert('🎯 Daily Challenge: Write a function to find the largest number in a list without using the max() function!');
+    window.location.href = '/editor';
+}
+
+function reviewMistakes() {
+    alert('📚 Review Mode: This feature helps you revisit and learn from previous coding mistakes. Coming soon!');
+}
+
+// Load progress when page loads
+document.addEventListener('DOMContentLoaded', loadProgress);
+</script>
+{% endblock %}

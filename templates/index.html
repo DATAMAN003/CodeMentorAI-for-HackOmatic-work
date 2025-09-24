@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4 mb-4">
+            <i class="fas fa-robot"></i> CodeMentor AI
+        </h1>
+        <p class="lead mb-4">Your Intelligent Programming Tutor</p>
+        <p class="mb-4">Learn programming through AI-powered guidance that teaches you to think like a developer</p>
+        <a href="/editor" class="btn btn-light btn-lg me-3">
+            <i class="fas fa-code"></i> Start Coding
+        </a>
+        <a href="/auth/login" class="btn btn-outline-light btn-lg">
+            <i class="fas fa-sign-in-alt"></i> Sign In
+        </a>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row text-center mb-5">
+        <div class="col-12">
+            <h2>Why Choose CodeMentor AI?</h2>
+            <p class="text-muted">Built for students and educators who want to improve programming skills through intelligent guidance</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card feature-card h-100 text-center p-4">
+                <div class="card-body">
+                    <i class="fas fa-search fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Real-time Analysis</h5>
+                    <p class="card-text">Get instant feedback on your code with AI-powered error detection and explanations.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card feature-card h-100 text-center p-4">
+                <div class="card-body">
+                    <i class="fas fa-lightbulb fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">Smart Hints</h5>
+                    <p class="card-text">Receive educational guidance that helps you learn, not just fix errors.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card feature-card h-100 text-center p-4">
+                <div class="card-body">
+                    <i class="fas fa-graduation-cap fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Adaptive Learning</h5>
+                    <p class="card-text">Personalized difficulty adjustment based on your programming skill level.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card feature-card h-100 text-center p-4">
+                <div class="card-body">
+                    <i class="fas fa-chart-line fa-3x text-info mb-3"></i>
+                    <h5 class="card-title">Progress Tracking</h5>
+                    <p class="card-text">Monitor your learning journey with detailed analytics and insights.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12 text-center">
+            <div class="bg-light p-5 rounded">
+                <h3>Ready to Start Learning?</h3>
+                <p class="mb-4">Join students improving their programming skills with AI guidance</p>
+                <a href="/editor" class="btn btn-primary btn-lg">
+                    <i class="fas fa-rocket"></i> Try CodeMentor AI Now
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5 text-center">
+        <div class="col-md-4">
+            <h3 class="text-primary">5+</h3>
+            <p class="text-muted">Programming Languages</p>
+        </div>
+        <div class="col-md-4">
+            <h3 class="text-success">24/7</h3>
+            <p class="text-muted">AI Tutoring Available</p>
+        </div>
+        <div class="col-md-4">
+            <h3 class="text-warning">∞</h3>
+            <p class="text-muted">Unlimited Practice</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
